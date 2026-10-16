@@ -1,0 +1,28 @@
+/* What the model refused, shown inside the new-todo box so the toggle-all chevron keeps its place. */
+.header {
+  position: relative;
+}
+
+.header .refused {
+  position: absolute;
+  left: 60px;
+  right: 16px;
+  bottom: 2px;
+  margin: 0;
+  color: #b83f45;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.todo-list li .refused {
+  margin: 0;
+  padding: 4px 16px 8px 60px;
+  color: #b83f45;
+  font-size: 14px;
+}
+
+.load-failed {
+  margin: 40px auto;
+  max-width: 550px;
+  color: #b83f45;
+}

@@ -1,0 +1,19 @@
+{
+    "name": "kawasima/souther-todomvc-php",
+    "description": "The todo-backend API in PHP over the TodoMVC model compiled to a native library",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": "^8.2",
+        "ext-ffi": "*",
+        "ext-pdo_sqlite": "*",
+        "raoh/raoh": "^0.9",
+        "souther-lang/php-runtime": "^0.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/",
+            "Todo\\": "build/binding/"
+        }
+    }
+}
