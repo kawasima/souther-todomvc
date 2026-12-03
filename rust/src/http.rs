@@ -13,9 +13,9 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use model::example::todomvc::{
-    DeleteAllTodos, Filter, FindTodo, Position, ReadTodos, RemainingCount, RemoveTodo,
-    RenameTodo, RepositionTodo, SetCompleted, StoreTodo, Title, Todo, TodoId,
-    TodoOrTodoNotFound, VisibleTodos,
+    DeleteAllTodos, Filter, FindTodo, Position, ReadTodos, RemoveTodo, RenameTodo,
+    RepositionTodo, SetCompleted, StoreTodo, Title, Todo, TodoId, TodoOrTodoNotFound,
+    remainingCount, visibleTodos,
 };
 use model::{Construction, Decoding, HostError, Run};
 use raoh::Issues;
@@ -60,8 +60,8 @@ fn todo_json(todo: &Todo<'_>, base: &str) -> serde_json::Value {
     encoded
 }
 
-/// `GET /todos`, or `GET /todos?filter=Active`: the todos the model's `VisibleTodos` shows for the
-/// filter, and how many remain by `RemainingCount` in `X-Remaining-Count`. Neither query is in the
+/// `GET /todos`, or `GET /todos?filter=Active`: the todos the model's `visibleTodos` shows for the
+/// filter, and how many remain by `remainingCount` in `X-Remaining-Count`. Neither query is in the
 /// todo-backend contract; with no `filter` every todo is listed.
 async fn list(
     State(app): State<App>,
@@ -74,11 +74,11 @@ async fn list(
         let shown = match query.get("filter") {
             None => todos.clone(),
             Some(filter) => match Filter::decode(run, &json!(filter).to_string())?.into_result() {
-                Ok(filter) => VisibleTodos(run, &todos, filter)?,
+                Ok(filter) => visibleTodos(run, &todos, filter)?,
                 Err(issues) => return Ok(Rollback(bad_request(&issues))),
             },
         };
-        let remaining = RemainingCount(run, &todos)?;
+        let remaining = remainingCount(run, &todos)?;
         let body: Vec<_> = shown.iter().map(|todo| todo_json(todo, &base)).collect();
         let mut response = json_response(StatusCode::OK, &json!(body));
         response

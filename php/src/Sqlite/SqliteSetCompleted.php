@@ -8,7 +8,7 @@ use PDO;
 use Todo\Example\Todomvc\SetCompleted;
 use Todo\Example\Todomvc\Todo;
 
-/** `SetCompleted`: sets `completed` to the value given, not a flip of the stored one, and answers the todo as it now is. */
+/** `setCompleted`: sets `completed` to the value given, not a flip of the stored one, and answers the todo as it now is. */
 final class SqliteSetCompleted extends SetCompleted
 {
     public function __construct(private readonly PDO $pdo)

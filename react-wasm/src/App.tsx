@@ -19,7 +19,7 @@ function said(issues: readonly Issue[]): string {
 }
 
 export default function App({ model }: { readonly model: TodoModel }) {
-  const [todos, setTodos] = useState<readonly Todo[]>(() => valueOf(model.ReadTodos()));
+  const [todos, setTodos] = useState<readonly Todo[]>(() => valueOf(model.readTodos()));
   const [filter, setFilter] = useState<Filter>(() => filterOf(location.hash));
   const [draft, setDraft] = useState("");
   const [draftRefused, setDraftRefused] = useState<string | null>(null);
@@ -30,17 +30,17 @@ export default function App({ model }: { readonly model: TodoModel }) {
     return () => window.removeEventListener("hashchange", follow);
   }, []);
 
-  const refresh = useCallback(() => setTodos(valueOf(model.ReadTodos())), [model]);
+  const refresh = useCallback(() => setTodos(valueOf(model.readTodos())), [model]);
 
   // Which todos show and how many remain are the model's two pure rules, run in the wasm module.
-  const visible = valueOf(model.VisibleTodos(todos, filter));
-  const remaining = valueOf(model.RemainingCount(todos));
-  const completed = valueOf(model.VisibleTodos(todos, "Completed"));
+  const visible = valueOf(model.visibleTodos(todos, filter));
+  const remaining = valueOf(model.remainingCount(todos));
+  const completed = valueOf(model.visibleTodos(todos, "Completed"));
 
   function add() {
     // Trimming is TodoMVC's UI convention; whether what is left is a Title is the model's call.
     const order = todos.reduce((most, t) => (t.order >= most ? t.order + 1n : most), 0n);
-    const stored = model.StoreTodo(draft.trim(), order);
+    const stored = model.storeTodo(draft.trim(), order);
     if (stored.issues !== undefined) {
       setDraftRefused(said(stored.issues.list));
       return;
@@ -54,7 +54,7 @@ export default function App({ model }: { readonly model: TodoModel }) {
   function toggleAll(to: boolean) {
     for (const todo of todos) {
       if (todo.completed !== to) {
-        valueOf(model.SetCompleted(todo, to));
+        valueOf(model.setCompleted(todo, to));
       }
     }
     refresh();
@@ -62,7 +62,7 @@ export default function App({ model }: { readonly model: TodoModel }) {
 
   function clearCompleted() {
     for (const todo of completed) {
-      valueOf(model.RemoveTodo(todo));
+      valueOf(model.removeTodo(todo));
     }
     refresh();
   }
@@ -152,12 +152,12 @@ function Item({ todo, model, changed }: { readonly todo: Todo; readonly model: T
     if (done.current) {
       return;
     }
-    const renamed = model.RenameTodo(todo, text.trim());
+    const renamed = model.renameTodo(todo, text.trim());
     if (renamed.issues !== undefined) {
       // TodoMVC removes a todo whose title is edited away. The model is what says the empty text
       // is too short to be a Title; the UI only decides that this refusal means "destroy".
       if (renamed.issues.list.every((issue) => issue.code === "too_short")) {
-        valueOf(model.RemoveTodo(todo));
+        valueOf(model.removeTodo(todo));
         done.current = true;
         changed();
         return;
@@ -187,7 +187,7 @@ function Item({ todo, model, changed }: { readonly todo: Todo; readonly model: T
           type="checkbox"
           checked={todo.completed}
           onChange={() => {
-            valueOf(model.SetCompleted(todo, !todo.completed));
+            valueOf(model.setCompleted(todo, !todo.completed));
             changed();
           }}
         />
@@ -201,7 +201,7 @@ function Item({ todo, model, changed }: { readonly todo: Todo; readonly model: T
           {todo.title}
         </label>
         <button className="destroy" onClick={() => {
-          valueOf(model.RemoveTodo(todo));
+          valueOf(model.removeTodo(todo));
           changed();
         }} />
       </div>

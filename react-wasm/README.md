@@ -15,17 +15,17 @@ It needs `souther` 0.4.0 on the PATH (it fetches the wasm backend itself) and No
 
 ## Where each part lives
 
-The eight behaviors with no `let` (StoreTodo through DeleteAllTodos) are answered in
+The eight behaviors with no `let` (storeTodo through deleteAllTodos) are answered in
 `src/storage.ts` against localStorage, the way TodoMVC apps persist. They are supplied to the module
 when it loads, and the UI calls them through the module (`program.call`), not directly. So the
 module reads the arguments as the model's types first: an empty title or one of 256 characters is
 refused by `Title`'s invariant, and the page shows the model's message. Nothing in the TypeScript
 checks a title's length.
 
-`VisibleTodos` and `RemainingCount` run in the module. The filter (All/Active/Completed from the
+`visibleTodos` and `remainingCount` run in the module. The filter (All/Active/Completed from the
 URL hash), the "N items left" count and which todos "Clear completed" removes all come from them.
-Toggle all and Clear completed are loops of `SetCompleted` and `RemoveTodo`, since the model has no
-bulk behaviors besides `DeleteAllTodos`.
+Toggle all and Clear completed are loops of `setCompleted` and `removeTodo`, since the model has no
+bulk behaviors besides `deleteAllTodos`.
 
 What the UI decides on its own: titles are trimmed (TodoMVC's convention), the `order` of a new todo
 is one past the highest, and an edit the model refuses as `too_short` destroys the todo, as TodoMVC
@@ -45,14 +45,14 @@ completed, reloaded and destroyed, with no page errors.
 ## Problems found in the backend and the package
 
 `@souther-lang/wasm` 0.1.0 calls a supplied function twice when its answer is larger than the buffer
-the module offered (`reachOut` returns the length and the module reaches out again). StoreTodo with
+the module offered (`reachOut` returns the length and the module reaches out again). storeTodo with
 a 255-character title stored two todos. `src/model.ts` works around it by answering a repeated call
 with the same arguments, within one top-level call, from the first answer.
 
-What a supplied function answers is not checked against the model's types. A StoreTodo answering
+What a supplied function answers is not checked against the model's types. A storeTodo answering
 `{ id: 0, title: "" }` comes back as that value; one answering `{ id: 2 }` comes back with
-`title: ""`; a ReadTodos list holding one invalid row comes back as `[]`, with no issue.
+`title: ""`; a readTodos list holding one invalid row comes back as `[]`, with no issue.
 
-The generated binding puts only `VisibleTodos` and `RemainingCount` under `bound.modules`. The
+The generated binding puts only `visibleTodos` and `remainingCount` under `bound.modules`. The
 injected behaviors are published and exported by the module, but are called by name through
 `program.call`, so `src/model.ts` restates their signatures.

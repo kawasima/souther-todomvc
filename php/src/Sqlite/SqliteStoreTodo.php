@@ -11,7 +11,7 @@ use Todo\Example\Todomvc\Title;
 use Todo\Example\Todomvc\Todo;
 use Todo\Example\Todomvc\TodoId;
 
-/** `StoreTodo`: inserts a row, not completed, and answers it with the id SQLite handed out. */
+/** `storeTodo`: inserts a row, not completed, and answers it with the id SQLite handed out. */
 final class SqliteStoreTodo extends StoreTodo
 {
     public function __construct(private readonly PDO $pdo)

@@ -76,24 +76,24 @@ export function localStorageTodos(storage: KeyValue, todo: () => Decoder<Todo>):
   const removed: Removed = {};
 
   return {
-    "example.todomvc.StoreTodo": (title: Title, order: Position) => {
+    "example.todomvc.storeTodo": (title: Title, order: Position) => {
       const stored: Todo = { id: nextId(), title, completed: false, order };
       write([...rows(), stored]);
       return stored;
     },
-    "example.todomvc.ReadTodos": () => rows(),
-    "example.todomvc.FindTodo": (id: TodoId) => {
+    "example.todomvc.readTodos": () => rows(),
+    "example.todomvc.findTodo": (id: TodoId) => {
       const found = rows().find((t) => t.id === id);
       return found === undefined ? { type: "TodoNotFound" } : { type: "Todo", ...found };
     },
-    "example.todomvc.RenameTodo": (t: Todo, title: Title) => update({ ...t, title }),
-    "example.todomvc.SetCompleted": (t: Todo, completed: boolean) => update({ ...t, completed }),
-    "example.todomvc.RepositionTodo": (t: Todo, order: Position) => update({ ...t, order }),
-    "example.todomvc.RemoveTodo": (t: Todo) => {
+    "example.todomvc.renameTodo": (t: Todo, title: Title) => update({ ...t, title }),
+    "example.todomvc.setCompleted": (t: Todo, completed: boolean) => update({ ...t, completed }),
+    "example.todomvc.repositionTodo": (t: Todo, order: Position) => update({ ...t, order }),
+    "example.todomvc.removeTodo": (t: Todo) => {
       write(rows().filter((held) => held.id !== t.id));
       return removed;
     },
-    "example.todomvc.DeleteAllTodos": () => {
+    "example.todomvc.deleteAllTodos": () => {
       write([]);
       return removed;
     },

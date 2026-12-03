@@ -161,8 +161,8 @@ func notFound() (result, error) {
 	return result{status: http.StatusNotFound, body: []byte(`{"error":"not_found"}`)}, nil
 }
 
-// list is GET /todos. ?filter=all|active|completed narrows it with the model's VisibleTodos, and
-// X-Remaining-Count is the model's RemainingCount of every todo. Neither is in the todo-backend
+// list is GET /todos. ?filter=all|active|completed narrows it with the model's visibleTodos, and
+// X-Remaining-Count is the model's remainingCount of every todo. Neither is in the todo-backend
 // contract; both are there for a frontend that wants them.
 func list(b behaviors, r *model.Run, req *http.Request, base string) (result, error) {
 	todos, err := b.read.Apply(r)
@@ -267,7 +267,7 @@ func found(b behaviors, r *model.Run, req *http.Request) (*todomvc.Todo, error) 
 	case todomvc.TodoNotFound:
 		return nil, nil
 	}
-	return nil, fmt.Errorf("FindTodo answered %T", answer)
+	return nil, fmt.Errorf("findTodo answered %T", answer)
 }
 
 // get is GET /todos/{id}.

@@ -89,10 +89,10 @@ json -X DELETE "$root" > /dev/null
 json -X POST -d '{"title":"a"}' "$root" > /dev/null
 id=$(json -X POST -d '{"title":"b"}' "$root" | jq -r .url)
 json -X PATCH -d '{"completed":true}' "$id" > /dev/null
-check "?filter=Active goes through VisibleTodos" 'length == 1 and .[0].title == "a"' "$(json "$root?filter=Active")"
-check "?filter=Completed goes through VisibleTodos" 'length == 1 and .[0].title == "b"' "$(json "$root?filter=Completed")"
+check "?filter=Active goes through visibleTodos" 'length == 1 and .[0].title == "a"' "$(json "$root?filter=Active")"
+check "?filter=Completed goes through visibleTodos" 'length == 1 and .[0].title == "b"' "$(json "$root?filter=Completed")"
 check "an unknown filter is a 400" '. == 400' "$(code "$root?filter=done")"
 remaining=$(curl -s -D - -o /dev/null "$root" | tr -d '\r' | sed -n 's/^X-Remaining-Count: //Ip')
-check "X-Remaining-Count comes from RemainingCount" '. == 1' "$remaining"
+check "X-Remaining-Count comes from remainingCount" '. == 1' "$remaining"
 
 exit $failed

@@ -8,7 +8,7 @@ use PDO;
 use Todo\Example\Todomvc\DeleteAllTodos;
 use Todo\Example\Todomvc\Removed;
 
-/** `DeleteAllTodos`: deletes every row, completed or not. */
+/** `deleteAllTodos`: deletes every row, completed or not. */
 final class SqliteDeleteAllTodos extends DeleteAllTodos
 {
     public function __construct(private readonly PDO $pdo)

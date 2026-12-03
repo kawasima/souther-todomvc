@@ -9,7 +9,7 @@ use Todo\Example\Todomvc\Title;
 use Todo\Example\Todomvc\RenameTodo;
 use Todo\Example\Todomvc\Todo;
 
-/** `RenameTodo`: sets the title and answers the todo as it now is. */
+/** `renameTodo`: sets the title and answers the todo as it now is. */
 final class SqliteRenameTodo extends RenameTodo
 {
     public function __construct(private readonly PDO $pdo)

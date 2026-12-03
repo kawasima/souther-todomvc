@@ -9,7 +9,7 @@ use Todo\Example\Todomvc\Position;
 use Todo\Example\Todomvc\RepositionTodo;
 use Todo\Example\Todomvc\Todo;
 
-/** `RepositionTodo`: sets the `order` and answers the todo as it now is. */
+/** `repositionTodo`: sets the `order` and answers the todo as it now is. */
 final class SqliteRepositionTodo extends RepositionTodo
 {
     public function __construct(private readonly PDO $pdo)

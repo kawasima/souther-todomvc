@@ -128,19 +128,19 @@ final readonly class TodoApp
 
     /**
      * Every todo. `?filter=` takes the model's Filter in its external form (`All`, `Active`,
-     * `Completed`), which VisibleTodos applies; X-Remaining-Count is RemainingCount of all of them.
+     * `Completed`), which visibleTodos applies; X-Remaining-Count is remainingCount of all of them.
      * Neither is part of the todo-backend contract.
      */
     private function list(Request $request): Response
     {
         $todos = $this->readTodos->apply();
         $shown = isset($request->query['filter'])
-            ? Behaviors::VisibleTodos($todos, FilterCodec::decoder()->decode($request->query['filter'])
+            ? Behaviors::visibleTodos($todos, FilterCodec::decoder()->decode($request->query['filter'])
                 ->orElseThrow(BadRequest::of(...)))
             : $todos;
         return Response::ok(
             '[' . implode(',', array_map(fn (Todo $t): string => self::encode($t, $request), $shown)) . ']',
-            ['X-Remaining-Count' => (string) Behaviors::RemainingCount($todos)],
+            ['X-Remaining-Count' => (string) Behaviors::remainingCount($todos)],
         );
     }
 

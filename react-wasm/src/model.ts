@@ -1,6 +1,6 @@
 // The compiled model, loaded with localStorage answering what it reaches out for.
 //
-// Every behavior is called through the module, the injected ones included. A call to StoreTodo goes
+// Every behavior is called through the module, the injected ones included. A call to storeTodo goes
 // into the wasm module, which reads the arguments as the model's types (so a title of 0 or 256
 // characters is refused there, with the model's own issue) and only then reaches out to the
 // function storage.ts supplied.
@@ -17,16 +17,16 @@ export type { Filter, Todo } from "./todomvc.ts";
 
 export interface TodoModel {
   readonly bound: Bound;
-  StoreTodo(title: string, order: Position): Reading<Todo>;
-  ReadTodos(): Reading<readonly Todo[]>;
-  FindTodo(id: TodoId): Reading<({ readonly type: "Todo" } & Todo) | { readonly type: "TodoNotFound" }>;
-  RenameTodo(todo: Todo, title: string): Reading<Todo>;
-  SetCompleted(todo: Todo, completed: boolean): Reading<Todo>;
-  RepositionTodo(todo: Todo, order: Position): Reading<Todo>;
-  RemoveTodo(todo: Todo): Reading<Removed>;
-  DeleteAllTodos(): Reading<Removed>;
-  VisibleTodos(todos: readonly Todo[], filter: Filter): Reading<readonly Todo[]>;
-  RemainingCount(todos: readonly Todo[]): Reading<bigint>;
+  storeTodo(title: string, order: Position): Reading<Todo>;
+  readTodos(): Reading<readonly Todo[]>;
+  findTodo(id: TodoId): Reading<({ readonly type: "Todo" } & Todo) | { readonly type: "TodoNotFound" }>;
+  renameTodo(todo: Todo, title: string): Reading<Todo>;
+  setCompleted(todo: Todo, completed: boolean): Reading<Todo>;
+  repositionTodo(todo: Todo, order: Position): Reading<Todo>;
+  removeTodo(todo: Todo): Reading<Removed>;
+  deleteAllTodos(): Reading<Removed>;
+  visibleTodos(todos: readonly Todo[], filter: Filter): Reading<readonly Todo[]>;
+  remainingCount(todos: readonly Todo[]): Reading<bigint>;
 }
 
 const M = "example.todomvc";
@@ -48,23 +48,23 @@ export async function loadModel(source: Parameters<typeof load>[0], storage: Key
   };
   return {
     bound,
-    StoreTodo: (title, order) => call("StoreTodo", [title, order]),
-    ReadTodos: () => call("ReadTodos", []),
-    FindTodo: (id) => call("FindTodo", [id]),
-    RenameTodo: (todo, title) => call("RenameTodo", [todo, title]),
-    SetCompleted: (todo, completed) => call("SetCompleted", [todo, completed]),
-    RepositionTodo: (todo, order) => call("RepositionTodo", [todo, order]),
-    RemoveTodo: (todo) => call("RemoveTodo", [todo]),
-    DeleteAllTodos: () => call("DeleteAllTodos", []),
-    VisibleTodos: (todos, filter) => bound.modules[M].VisibleTodos(todos, filter),
-    RemainingCount: (todos) => bound.modules[M].RemainingCount(todos),
+    storeTodo: (title, order) => call("storeTodo", [title, order]),
+    readTodos: () => call("readTodos", []),
+    findTodo: (id) => call("findTodo", [id]),
+    renameTodo: (todo, title) => call("renameTodo", [todo, title]),
+    setCompleted: (todo, completed) => call("setCompleted", [todo, completed]),
+    repositionTodo: (todo, order) => call("repositionTodo", [todo, order]),
+    removeTodo: (todo) => call("removeTodo", [todo]),
+    deleteAllTodos: () => call("deleteAllTodos", []),
+    visibleTodos: (todos, filter) => bound.modules[M].visibleTodos(todos, filter),
+    remainingCount: (todos) => bound.modules[M].remainingCount(todos),
   };
 }
 
 /**
  * Works around @souther-lang/wasm 0.1.0 calling a supplied function twice when its answer does not
  * fit the buffer the module offered (`reachOut` in dist/index.js returns the length, and the module
- * reaches out again with a bigger buffer). For StoreTodo with a long title that stored the todo
+ * reaches out again with a bigger buffer). For storeTodo with a long title that stored the todo
  * twice. Within one top-level call, a second call of the same behavior with the same arguments is
  * answered with the first answer instead of running the side effect again.
  */
