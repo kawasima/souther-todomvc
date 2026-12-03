@@ -67,7 +67,7 @@ func todo(r *model.Run, row scanner) (todomvc.Todo, error) {
 	return todomvc.NewTodo(r, tid, t, completed, o)
 }
 
-// StoreTodo is storeTodo: INSERT, then the row as stored.
+// StoreTodo is the model's StoreTodo: INSERT, then the row as stored.
 type StoreTodo struct{ Tx *sql.Tx }
 
 func (s StoreTodo) Apply(r *model.Run, title todomvc.Title, order todomvc.Position) (todomvc.Todo, error) {
@@ -76,7 +76,7 @@ func (s StoreTodo) Apply(r *model.Run, title todomvc.Title, order todomvc.Positi
 		title.Value(), order.Value()))
 }
 
-// ReadTodos is readTodos, in order and then id.
+// ReadTodos is the model's ReadTodos, in order and then id.
 type ReadTodos struct{ Tx *sql.Tx }
 
 func (s ReadTodos) Apply(r *model.Run) ([]todomvc.Todo, error) {
@@ -96,7 +96,7 @@ func (s ReadTodos) Apply(r *model.Run) ([]todomvc.Todo, error) {
 	return todos, rows.Err()
 }
 
-// FindTodo is findTodo: the row with the id, or TodoNotFound.
+// FindTodo is the model's FindTodo: the row with the id, or TodoNotFound.
 type FindTodo struct{ Tx *sql.Tx }
 
 func (s FindTodo) Apply(r *model.Run, id todomvc.TodoId) (todomvc.TodoOrTodoNotFound, error) {
@@ -116,28 +116,28 @@ func update(r *model.Run, tx *sql.Tx, set string, value any, t todomvc.Todo) (to
 		value, t.Id().Value()))
 }
 
-// RenameTodo is renameTodo.
+// RenameTodo is the model's RenameTodo.
 type RenameTodo struct{ Tx *sql.Tx }
 
 func (s RenameTodo) Apply(r *model.Run, t todomvc.Todo, title todomvc.Title) (todomvc.Todo, error) {
 	return update(r, s.Tx, "title", title.Value(), t)
 }
 
-// SetCompleted is setCompleted: the value given, not a flip of the stored one.
+// SetCompleted is the model's SetCompleted: the value given, not a flip of the stored one.
 type SetCompleted struct{ Tx *sql.Tx }
 
 func (s SetCompleted) Apply(r *model.Run, t todomvc.Todo, completed bool) (todomvc.Todo, error) {
 	return update(r, s.Tx, "completed", completed, t)
 }
 
-// RepositionTodo is repositionTodo.
+// RepositionTodo is the model's RepositionTodo.
 type RepositionTodo struct{ Tx *sql.Tx }
 
 func (s RepositionTodo) Apply(r *model.Run, t todomvc.Todo, order todomvc.Position) (todomvc.Todo, error) {
 	return update(r, s.Tx, "todo_order", order.Value(), t)
 }
 
-// RemoveTodo is removeTodo.
+// RemoveTodo is the model's RemoveTodo.
 type RemoveTodo struct{ Tx *sql.Tx }
 
 func (s RemoveTodo) Apply(r *model.Run, t todomvc.Todo) (todomvc.Removed, error) {
@@ -147,7 +147,7 @@ func (s RemoveTodo) Apply(r *model.Run, t todomvc.Todo) (todomvc.Removed, error)
 	return todomvc.NewRemoved(r)
 }
 
-// DeleteAllTodos is deleteAllTodos: every row, completed or not.
+// DeleteAllTodos is the model's DeleteAllTodos: every row, completed or not.
 type DeleteAllTodos struct{ Tx *sql.Tx }
 
 func (s DeleteAllTodos) Apply(r *model.Run) (todomvc.Removed, error) {

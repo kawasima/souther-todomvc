@@ -10,7 +10,7 @@ use Todo\Example\Todomvc\Todo;
 use Todo\Example\Todomvc\TodoId;
 use Todo\Example\Todomvc\TodoNotFound;
 
-/** `findTodo`: the row with the id, or the model's `TodoNotFound`. */
+/** `FindTodo`: the row with the id, or the model's `TodoNotFound`. */
 final class SqliteFindTodo extends FindTodo
 {
     public function __construct(private readonly PDO $pdo)

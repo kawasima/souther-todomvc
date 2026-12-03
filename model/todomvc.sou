@@ -13,7 +13,7 @@
 // the coding agent's job, per PROMPT.md.
 //
 // What is on show:
-//   - A module that is almost entirely `behavior` with no `let`. storeTodo through deleteAllTodos are
+//   - A module that is almost entirely `behavior` with no `let`. StoreTodo through DeleteAllTodos are
 //     interfaces only, the same shape as `comments.sou`'s storeComment/readComments/removeComment: the
 //     compiler states their signatures and invariants, and a boundary — here, a coding agent working
 //     from PROMPT.md against schema.sql — supplies the bodies. Nothing here is faked or exampled for
@@ -40,16 +40,16 @@ module example.todomvc exposing (
     Completed,
     TodoNotFound,
     Removed,
-    storeTodo,
-    readTodos,
-    findTodo,
-    renameTodo,
-    setCompleted,
-    repositionTodo,
-    removeTodo,
-    deleteAllTodos,
-    visibleTodos,
-    remainingCount
+    StoreTodo,
+    ReadTodos,
+    FindTodo,
+    RenameTodo,
+    SetCompleted,
+    RepositionTodo,
+    RemoveTodo,
+    DeleteAllTodos,
+    VisibleTodos,
+    RemainingCount
 )
 
 // The store hands out the id, so the invariant says only that one exists — the same reasoning as
@@ -76,39 +76,39 @@ data Filter = All | Active | Completed
 // === the injected reads and writes ===
 // Every one of these is a CRUD statement against the `todos` table in schema.sql, and every one is
 // left unimplemented here on purpose — PROMPT.md is the spec a coding agent implements them from.
-behavior storeTodo : (title: Title, order: Position) -> Todo
+behavior StoreTodo : (title: Title, order: Position) -> Todo
 
-behavior readTodos : () -> List<Todo>
+behavior ReadTodos : () -> List<Todo>
 
-behavior findTodo : (id: TodoId) -> Todo | TodoNotFound
+behavior FindTodo : (id: TodoId) -> Todo | TodoNotFound
 
-behavior renameTodo : (todo: Todo, title: Title) -> Todo
+behavior RenameTodo : (todo: Todo, title: Title) -> Todo
 
 // PATCH sets `completed` to whatever the request body says, not a flip of the current value — the
 // spec's own test PATCHes `{completed:true}` onto a freshly created (and so already-false) todo.
-behavior setCompleted : (todo: Todo, completed: Bool) -> Todo
+behavior SetCompleted : (todo: Todo, completed: Bool) -> Todo
 
-behavior repositionTodo : (todo: Todo, order: Position) -> Todo
+behavior RepositionTodo : (todo: Todo, order: Position) -> Todo
 
-behavior removeTodo : (todo: Todo) -> Removed
+behavior RemoveTodo : (todo: Todo) -> Removed
 
 // A DELETE on the root clears every todo, completed or not — the spec's pre-requisite tests reset
 // state this way between examples. There is no narrower "clear completed" in the contract; a client
 // wanting that sends one DELETE per completed todo's own url instead.
-behavior deleteAllTodos : () -> Removed
+behavior DeleteAllTodos : () -> Removed
 
 // === the two rules that are not injected ===
-behavior visibleTodos : (todos: List<Todo>, filter: Filter) -> List<Todo>
+behavior VisibleTodos : (todos: List<Todo>, filter: Filter) -> List<Todo>
 
-let visibleTodos (todos, filter) =
+let VisibleTodos (todos, filter) =
     match filter with
         | All -> todos
         | Active -> List.filter(t -> Bool.not(t.completed), todos)
         | Completed -> List.filter(t -> t.completed, todos)
 
-behavior remainingCount : (todos: List<Todo>) -> Int
+behavior RemainingCount : (todos: List<Todo>) -> Int
 
-let remainingCount (todos) =
+let RemainingCount (todos) =
     List.length(List.filter(t -> Bool.not(t.completed), todos))
 
 let buyMilk = Todo { id = TodoId(1), title = Title("Buy milk"), completed = false, order = Position(0) }
@@ -120,7 +120,7 @@ let payRent = Todo { id = TodoId(3), title = Title("Pay rent"), completed = fals
 let shortest = Todo { id = TodoId(4), title = Title("x"), completed = false, order = Position(3) }
 let longest = Todo { id = TodoId(5), title = Title("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"), completed = true, order = Position(4) }
 
-example visibleTodos
+example VisibleTodos
     | "All shows everything, done or not" :
         ([buyMilk, walkDog, payRent], All) -> [buyMilk, walkDog, payRent]
     | "Active hides what is already done" :
@@ -128,13 +128,13 @@ example visibleTodos
     | "Completed keeps only what is done" :
         ([buyMilk, walkDog, payRent], Completed) -> [walkDog]
 
-example remainingCount
+example RemainingCount
     | "counts what Active would show" :
         ([buyMilk, walkDog, payRent]) -> 2
     | "an empty list has nothing left" :
         ([]) -> 0
 
-example visibleTodos
+example VisibleTodos
     | "a one-character title and a 255-character title are both shown by All" :
         ([shortest, longest], All) -> [shortest, longest]
     | "the longest title is done, so Active hides it and keeps the shortest" :
@@ -143,22 +143,22 @@ example visibleTodos
 // === the contract with the table ===
 // The behaviors above are implemented outside, so these rows are what the outside world is held to:
 // each says what the table's statement answers, and the implementation bound to it runs them.
-example storeTodo
+example StoreTodo
     | "a stored todo is not done, and the store hands out its id" :
         (Title("Buy milk"), Position(0))
             -> Todo { id = TodoId(1), title = Title("Buy milk"), completed = false, order = Position(0) }
 
-example readTodos
+example ReadTodos
     | "an empty table reads as no todos" :
         () -> []
 
-example findTodo
+example FindTodo
     | "a todo that is there is found by its id" :
         (TodoId(1)) -> buyMilk
     | "an id nothing holds is TodoNotFound" :
         (TodoId(99)) -> TodoNotFound
 
-example renameTodo
+example RenameTodo
     | "todo.completed=true" :
         (walkDog, Title("x"))
             -> Todo { id = TodoId(2), title = Title("x"), completed = true, order = Position(1) }
@@ -166,7 +166,7 @@ example renameTodo
         (buyMilk, Title("x"))
             -> Todo { id = TodoId(1), title = Title("x"), completed = false, order = Position(0) }
 
-example setCompleted
+example SetCompleted
     | "todo.completed=true" :
         (walkDog, true)
             -> Todo { id = TodoId(2), title = Title("Walk the dog"), completed = true, order = Position(1) }
@@ -180,7 +180,7 @@ example setCompleted
         (buyMilk, true)
             -> Todo { id = TodoId(1), title = Title("Buy milk"), completed = true, order = Position(0) }
 
-example repositionTodo
+example RepositionTodo
     | "todo.completed=true" :
         (walkDog, Position(0))
             -> Todo { id = TodoId(2), title = Title("Walk the dog"), completed = true, order = Position(0) }
@@ -188,9 +188,9 @@ example repositionTodo
         (buyMilk, Position(0))
             -> Todo { id = TodoId(1), title = Title("Buy milk"), completed = false, order = Position(0) }
 
-example removeTodo
+example RemoveTodo
     | "todo.completed=true" : (walkDog) -> Removed
     | "todo.completed=false" : (buyMilk) -> Removed
 
-example deleteAllTodos
+example DeleteAllTodos
     | "a DELETE on the root clears every todo" : () -> Removed

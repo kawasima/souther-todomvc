@@ -5,14 +5,14 @@ and rusqlite. The model is compiled by `souther compile --target native` into a 
 its Rust binding (the crate `model`, in `build/rust`), which depends on `souther-binding-runtime`
 0.1 from crates.io. The library is loaded by path at startup.
 
-The eight injected behaviors (`storeTodo` through `deleteAllTodos`) are implemented in `src/db.rs`
+The eight injected behaviors (`StoreTodo` through `DeleteAllTodos`) are implemented in `src/db.rs`
 as the traits the binding generates, over the table in `../model/schema.sql`. A request body is
 read by the binding's own decoders (`Title::decoder`, `Position::decoder`) and an id in a URL by
 `TodoId::new`, so an empty or 256-character title, or `/todos/0`, is refused by the model with a
 400 listing its issues. A todo is written back as `Todo::encode()` plus a `url` minted from its id.
 
-`GET /todos?filter=Active|Completed|All` lists what the model's `visibleTodos` shows, and every
-`GET /todos` answers the model's `remainingCount` in `X-Remaining-Count`. Neither is part of the
+`GET /todos?filter=Active|Completed|All` lists what the model's `VisibleTodos` shows, and every
+`GET /todos` answers the model's `RemainingCount` in `X-Remaining-Count`. Neither is part of the
 todo-backend contract; without `filter`, every todo is listed.
 
 ## Build and run

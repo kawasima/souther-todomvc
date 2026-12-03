@@ -8,7 +8,7 @@ use PDO;
 use Todo\Example\Todomvc\ReadTodos;
 use Todo\Example\Todomvc\Todo;
 
-/** `readTodos`: every row, by `order` and then by id. */
+/** `ReadTodos`: every row, by `order` and then by id. */
 final class SqliteReadTodos extends ReadTodos
 {
     public function __construct(private readonly PDO $pdo)

@@ -9,7 +9,7 @@ use Todo\Example\Todomvc\RemoveTodo;
 use Todo\Example\Todomvc\Removed;
 use Todo\Example\Todomvc\Todo;
 
-/** `removeTodo`: deletes the todo's row. */
+/** `RemoveTodo`: deletes the todo's row. */
 final class SqliteRemoveTodo extends RemoveTodo
 {
     public function __construct(private readonly PDO $pdo)

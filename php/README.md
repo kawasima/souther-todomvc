@@ -2,9 +2,9 @@
 
 The [todo-backend](https://www.todobackend.com/) API at `/todos`, over the TodoMVC model in
 `../model`. The model is compiled by the released native backend into a shared library and a PHP
-binding (namespace `Todo`), which PHP calls through FFI. The eight injected behaviors (`storeTodo`
-through `deleteAllTodos`) are classes in `src/Sqlite` extending the abstract classes the binding
-generates, each one SQL statement against `../model/schema.sql`. `visibleTodos` and `remainingCount`
+binding (namespace `Todo`), which PHP calls through FFI. The eight injected behaviors (`StoreTodo`
+through `DeleteAllTodos`) are classes in `src/Sqlite` extending the abstract classes the binding
+generates, each one SQL statement against `../model/schema.sql`. `VisibleTodos` and `RemainingCount`
 are the compiled ones, called through `Behaviors`.
 
 Request bodies are read by the binding's decoders for `Title` and `Position`, so an empty or
@@ -35,5 +35,5 @@ curl: GET/POST/DELETE on the root, a new todo being not completed and having a u
 it, navigating from the list to a todo, PATCHing title, completed and both together and seeing
 them persisted, DELETE on a todo's url, and creating and PATCHing `order`. It also checks the CORS
 preflight, the 400s for empty, too long and missing titles, the 404s, and two extensions outside
-the contract: `?filter=All|Active|Completed`, applied by `visibleTodos`, and an
-`X-Remaining-Count` header from `remainingCount`.
+the contract: `?filter=All|Active|Completed`, applied by `VisibleTodos`, and an
+`X-Remaining-Count` header from `RemainingCount`.

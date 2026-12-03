@@ -10,7 +10,7 @@ through the binding's constructors. Request bodies are read with the binding's d
 (`TitleDecoder`, `PositionDecoder`), so the title length rule and the shape of a todo come from the
 model and are not written again in Go. A todo is written back as the model's own `Encode()` output
 with `url` added. `GET /todos` also takes `?filter=all|active|completed`, which calls the model's
-`visibleTodos`, and sends `X-Remaining-Count` from `remainingCount`; neither is in the todo-backend
+`VisibleTodos`, and sends `X-Remaining-Count` from `RemainingCount`; neither is in the todo-backend
 contract.
 
 ## Build and run
